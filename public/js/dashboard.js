@@ -14,7 +14,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         const services = await apiGet("/services");
         serviceSelect.innerHTML = `<option value="">Seleziona servizio</option>`;
         services.forEach((service) => {
-            serviceSelect.innerHTML += `<option value="${service.id}">${service.name} - EUR ${service.price} (${service.duration} min)</option>`;
+            const option = document.createElement("option");
+            option.value = service.id;
+            option.dataset.name = service.name;
+            option.dataset.price = service.price;
+            option.dataset.duration = service.duration;
+            option.textContent = serviceLabel(option, service.duration);
+            serviceSelect.appendChild(option);
         });
         if (!services.length) serviceSelect.innerHTML = `<option value="">Nessun servizio disponibile</option>`;
     } catch (error) {
@@ -22,7 +28,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         showAlert("Impossibile caricare i servizi disponibili", "danger");
     }
 
+    // Etichetta servizio: "Nome - EUR prezzo (durata min)"
+    function serviceLabel(option, duration) {
+        return `${option.dataset.name} - EUR ${option.dataset.price} (${duration} min)`;
+    }
+
+    // Mostra la durata effettiva per il barbiere scelto (può essere diversa dalla standard)
+    function setServiceDuration(duration) {
+        Array.from(serviceSelect.options).forEach((option) => {
+            if (!option.dataset.name) return;
+            const isSelected = option.value === serviceSelect.value;
+            option.textContent = serviceLabel(option, isSelected && duration ? duration : option.dataset.duration);
+        });
+    }
+
     serviceSelect.addEventListener("change", async () => {
+        setServiceDuration(null);
         const serviceId = serviceSelect.value;
         barberSelect.innerHTML = `<option value="">Caricamento barbieri...</option>`;
         timeSelect.innerHTML = `<option value="">Seleziona ora</option>`;
@@ -82,10 +103,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         const serviceId = serviceSelect.value;
         timeSelect.innerHTML = `<option value="">Seleziona ora</option>`;
 
+        if (!barberId) setServiceDuration(null);
         if (!date || !barberId || !serviceId) return;
 
         try {
             const response = await apiGet(`/availability/${barberId}?date=${encodeURIComponent(date)}&serviceId=${encodeURIComponent(serviceId)}`);
+            if (response.service_duration) setServiceDuration(response.service_duration);
             const closedDay = response.closed_slots?.find((slot) => slot.time === null);
 
             if (closedDay) {

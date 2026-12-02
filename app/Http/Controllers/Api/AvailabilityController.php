@@ -84,6 +84,7 @@ class AvailabilityController extends Controller
             return response()->json([
                 'status' => true,
                 'slots' => [],
+                'service_duration' => $service->durationForStaff((int) $staffId),
                 'message' => 'Nessun orario disponibile per questo giorno'
             ]);
         }
