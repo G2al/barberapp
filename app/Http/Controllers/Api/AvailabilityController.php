@@ -99,7 +99,7 @@ class AvailabilityController extends Controller
             ->coversDate($date)
             ->get();
 
-        $serviceDuration = $service->duration;
+        $serviceDuration = $service->durationForStaff((int) $staffId);
         $allSlots = [];
 
         // Genera tutti gli slot disponibili
@@ -123,7 +123,7 @@ class AvailabilityController extends Controller
                         : $booking->time;
 
                     $bookingStart = Carbon::createFromFormat('H:i:s', $bookingTime);
-                    $bookingEnd = $bookingStart->copy()->addMinutes($booking->service->duration);
+                    $bookingEnd = $bookingStart->copy()->addMinutes($booking->durationMinutes());
 
                     if (
                         ($slotStart >= $bookingStart && $slotStart < $bookingEnd) ||

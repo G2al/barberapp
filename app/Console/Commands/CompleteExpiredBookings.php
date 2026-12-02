@@ -48,7 +48,7 @@ class CompleteExpiredBookings extends Command
                 : Carbon::parse($booking->date)->format('Y-m-d');
 
             $bookingEnd = Carbon::parse("{$bookingDate} {$booking->time}")
-                ->addMinutes((int) $booking->service->duration);
+                ->addMinutes($booking->durationMinutes());
 
             if ($bookingEnd->lte($now)) {
                 $booking->update(['status' => 'completed']);

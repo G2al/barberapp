@@ -65,7 +65,7 @@ class BookingController extends Controller
 
         // ✅ Calcolo dello slot richiesto
         $slotStart = Carbon::createFromFormat('Y-m-d H:i', "$date $time");
-        $slotEnd = $slotStart->copy()->addMinutes($service->duration);
+        $slotEnd = $slotStart->copy()->addMinutes($service->durationForStaff((int) $staffId));
 
         // ✅ Verifica overlap con altre prenotazioni dello stesso staff
         $hasOverlap = false;
@@ -81,7 +81,7 @@ class BookingController extends Controller
 
             try {
                 $bookingStart = Carbon::createFromFormat('Y-m-d H:i', "$bookingDate $bookingTime");
-                $bookingEnd = $bookingStart->copy()->addMinutes($booking->service->duration);
+                $bookingEnd = $bookingStart->copy()->addMinutes($booking->durationMinutes());
             } catch (\Exception $e) {
                 \Log::error('BOOKING PARSE ERROR', [
                     'id' => $booking->id,

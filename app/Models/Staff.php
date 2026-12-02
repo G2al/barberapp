@@ -20,7 +20,9 @@ class Staff extends Model
 
     public function services()
     {
-        return $this->belongsToMany(Service::class, 'staff_service');
+        return $this->belongsToMany(Service::class, 'staff_service')
+            ->withPivot('custom_duration')
+            ->withTimestamps();
     }
 
     public function serviceRestrictions()

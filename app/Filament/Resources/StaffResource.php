@@ -94,6 +94,13 @@ class StaffResource extends Resource
             ]);
     }
 
+    public static function getRelations(): array
+    {
+        return [
+            StaffResource\RelationManagers\ServicesRelationManager::class,
+        ];
+    }
+
     public static function getPages(): array
     {
         return [

@@ -54,6 +54,14 @@ class Booking extends Model
     }
 
     /**
+     * Durata effettiva della prenotazione (tiene conto della durata personalizzata del barbiere)
+     */
+    public function durationMinutes(): int
+    {
+        return $this->service ? $this->service->durationForStaff($this->staff_id) : 0;
+    }
+
+    /**
      * Relazione: Una booking può appartenere a un haircut (opzionale)
      */
     public function haircut()
